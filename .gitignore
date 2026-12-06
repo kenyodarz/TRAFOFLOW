@@ -1,0 +1,17 @@
+.gradle/
+build/
+out/
+.idea/
+*.iml
+*.ipr
+*.iws
+local.properties
+.DS_Store
+Thumbs.db
+*.log
+PROTOCOLOS PDF/
+ORDENES PDF/
+REMISIONES PDF/
+BK/
+/.agents/
+/skills-lock.json

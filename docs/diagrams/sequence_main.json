@@ -1,0 +1,219 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Secuencia Principal: Laboratorio de Protocolos y Emisión PDF",
+    "quality_profile": "showcase",
+    "viewBox": [1060, 660],
+    "column_fit": "spread",
+    "animation": "trace",
+    "views": [
+      {
+        "id": "e2e-protocolo",
+        "label": "Flujo Completo",
+        "focus": ["operador", "ui", "vm", "engine", "repo", "db", "pdf"],
+        "note": "Desde la búsqueda por número de serie hasta la persistencia y el certificado PDF."
+      },
+      {
+        "id": "calc-precision",
+        "label": "Cálculo Eléctrico",
+        "focus": ["ui", "vm", "engine"],
+        "note": "Recálculo en tiempo real con precisión BigDecimal DECIMAL128 ante cada medición."
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": "operador",
+      "type": "external",
+      "label": "Ingeniero Lab",
+      "sublabel": "Opera planta"
+    },
+    {
+      "id": "ui",
+      "type": "frontend",
+      "label": "ProtocolosUI",
+      "sublabel": "Compose M3"
+    },
+    {
+      "id": "vm",
+      "type": "backend",
+      "label": "ViewModel",
+      "sublabel": "StateFlow"
+    },
+    {
+      "id": "engine",
+      "type": "backend",
+      "label": "Motor Cálculo",
+      "sublabel": "DECIMAL128"
+    },
+    {
+      "id": "repo",
+      "type": "backend",
+      "label": "Repositorio",
+      "sublabel": "Exposed IO"
+    },
+    {
+      "id": "db",
+      "type": "database",
+      "label": "PostgreSQL",
+      "sublabel": "Tablas TRAFOFLOW",
+      "brand": "postgresql"
+    },
+    {
+      "id": "pdf",
+      "type": "external",
+      "label": "Motor PDF",
+      "sublabel": "OpenPDF 3.0"
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 295,
+      "label": "1. Carga de Datos de Placa por Serie"
+    },
+    {
+      "from": 310,
+      "to": 420,
+      "label": "2. Cálculo Eléctrico y Validación NTC"
+    },
+    {
+      "from": 435,
+      "to": 575,
+      "label": "3. Persistencia y Certificado PDF"
+    }
+  ],
+  "messages": [
+    {
+      "id": "m1",
+      "from": "operador",
+      "to": "ui",
+      "y": 170,
+      "label": "ingresa N° de Serie",
+      "variant": "default"
+    },
+    {
+      "id": "m2",
+      "from": "ui",
+      "to": "vm",
+      "y": 200,
+      "label": "buscarTrafoPorSerieEnBd()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m3",
+      "from": "vm",
+      "to": "repo",
+      "y": 230,
+      "label": "buscarTransformadorPorSerie()",
+      "variant": "default"
+    },
+    {
+      "id": "m4",
+      "from": "repo",
+      "to": "db",
+      "y": 260,
+      "label": "SELECT JOIN entrada/cliente",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m5",
+      "from": "db",
+      "to": "vm",
+      "y": 290,
+      "label": "placa (kVA, fase, Vp, Vs)",
+      "variant": "return"
+    },
+    {
+      "id": "m6",
+      "from": "vm",
+      "to": "engine",
+      "y": 330,
+      "label": "calcularProtocoloCompleto()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m7",
+      "from": "engine",
+      "to": "vm",
+      "y": 368,
+      "label": "I1, I2, Pcu85, Z85, REG, EF, Taps",
+      "variant": "return"
+    },
+    {
+      "id": "m8",
+      "from": "vm",
+      "to": "ui",
+      "y": 402,
+      "label": "actualiza StateFlow",
+      "variant": "return"
+    },
+    {
+      "id": "m9",
+      "from": "operador",
+      "to": "vm",
+      "y": 450,
+      "label": "Guardar y Generar PDF",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m10",
+      "from": "vm",
+      "to": "repo",
+      "y": 480,
+      "label": "guardarProtocoloCalculado()",
+      "variant": "default"
+    },
+    {
+      "id": "m11",
+      "from": "repo",
+      "to": "db",
+      "y": 510,
+      "label": "INSERT codigo A-XXXX-YY",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m12",
+      "from": "vm",
+      "to": "pdf",
+      "y": 540,
+      "label": "generarPdfProtocolo()",
+      "variant": "emphasis"
+    },
+    {
+      "id": "m13",
+      "from": "pdf",
+      "to": "operador",
+      "y": 570,
+      "label": "abre PDF en PROTOCOLOS PDF/",
+      "variant": "return"
+    }
+  ],
+  "activations": [
+    { "participant": "ui", "from": 170, "to": 410, "type": "frontend" },
+    { "participant": "vm", "from": 200, "to": 548, "type": "backend" },
+    { "participant": "repo", "from": 230, "to": 518, "type": "backend" },
+    { "participant": "engine", "from": 330, "to": 378, "type": "backend" },
+    { "participant": "db", "from": 260, "to": 515, "type": "database" },
+    { "participant": "pdf", "from": 540, "to": 575, "type": "external" }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Trazabilidad Automática",
+      "items": [
+        "El buscador por serie precarga kVA, fases, tensiones, cliente y lote desde PostgreSQL.",
+        "Cada protocolo guardado genera un código consecutivo A-XXXX-YY en la tabla protocolos."
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Validación Normativa Instantánea",
+      "items": [
+        "ElectricalFormulas evalúa tolerancias ±0.5% en las 5 posiciones del conmutador.",
+        "Compara Io%, Po, Pcu85 y Uz% contra las tablas garantizadas NTC."
+      ]
+    }
+  ]
+}

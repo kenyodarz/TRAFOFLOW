@@ -1,0 +1,96 @@
+# ==============================================================================
+# Procedimiento B: GitHub Pages (mkdocs.gh-pages.yml)
+# Compatible con Material for MkDocs puro (sin techdocs-core) y modo Light/Dark
+# Uso local: mkdocs serve -f mkdocs.gh-pages.yml
+# Build CI:  mkdocs build -f mkdocs.gh-pages.yml --strict
+# ==============================================================================
+site_name: "TRAFOFLOW — Documentación Técnica"
+site_description: "Documentación oficial del Sistema de Gestión de Planta de Transformadores TRAFOFLOW bajo el marco Diátaxis (GitHub Pages)."
+site_author: "TrafoFlow Engineering"
+repo_url: "https://github.com/kenyodarz/TRAFOFLOW"
+repo_name: "kenyodarz/TRAFOFLOW"
+
+theme:
+  name: material
+  language: es
+  palette:
+    # Modo Claro (Colores Corporativos Bancolombia)
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    # Modo Oscuro (Colores Corporativos Bancolombia)
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+
+extra_css:
+  - stylesheets/bancolombia.css
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+      line_spans: __span
+      pygments_lang_class: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - attr_list
+  - md_in_html
+
+plugins:
+  - search:
+      lang: es
+
+# Estructura de Navegación por 3 Audiencias (Funcionales, Líderes y Pares Técnicos) + Diátaxis
+nav:
+  - "Inicio": index.md
+  - "Vista Funcional":
+      - "Qué Necesidades Resuelve": functional/business-overview.md
+  - "Vista para Líderes":
+      - "Arquitectura Ejecutiva y Stack": leaders/executive-architecture.md
+      - "Decisiones de Arquitectura (ADRs)":
+          - "Índice de ADRs": adr/index.md
+          - "ADR-0001: Compose Desktop + MVVM": adr/ADR-0001-compose-desktop-mvvm.md
+          - "ADR-0002: Exposed + HikariCP + PostgreSQL": adr/ADR-0002-exposed-hikari-postgresql.md
+          - "ADR-0003: Motor Eléctrico BigDecimal DECIMAL128": adr/ADR-0003-bigdecimal-decimal128-electrical-engine.md
+          - "ADR-0004: Reportes Nativos con OpenPDF y POI": adr/ADR-0004-openpdf-native-reports.md
+      - "Diagrama de Stack (stack-diagram)": diagrams/stack-architecture.html
+  - "Pares Técnicos":
+      - "Tutoriales (Onboarding)":
+          - "Primeros Pasos": tutorials/quickstart-tutorial.md
+      - "Guías Prácticas (How-To)":
+          - "Desarrollo Local": how-to/local-development.md
+          - "Empaquetado, Pruebas y Docs": how-to/deployment-and-tests.md
+      - "Referencia Técnica":
+          - "Contratos de Repositorios y Motor": reference/api.md
+          - "Variables de Entorno y Rutas": reference/environment-variables.md
+          - "Modelos de Datos y Esquema SQL": reference/schemas.md
+      - "Arquitectura Interna y Flujos":
+          - "Capas Internas y Flujos": explanation/architecture-overview.md
+          - "Capas Internas (Archify)": diagrams/architecture_layers.html
+          - "Secuencia Principal (Archify)": diagrams/sequence_main.html
+          - "Flujo de Proceso (Archify)": diagrams/workflow_main.html

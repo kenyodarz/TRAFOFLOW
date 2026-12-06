@@ -1,0 +1,195 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Arquitectura Interna por Capas: TRAFOFLOW",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "all-layers",
+        "label": "Arquitectura Completa",
+        "focus": [
+          "operator",
+          "compose_ui",
+          "viewmodels",
+          "electrical_engine",
+          "repositories",
+          "postgres",
+          "files_out"
+        ],
+        "note": "Flujo MVVM unidireccional desde Compose Desktop hasta PostgreSQL y generación documental."
+      },
+      {
+        "id": "domain-engines",
+        "label": "Motores y Dominio",
+        "focus": [
+          "viewmodels",
+          "electrical_engine",
+          "reports_engine",
+          "repositories"
+        ],
+        "note": "Aislamiento de cálculos eléctricos DECIMAL128 y motores de exportación PDF/Excel."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "operator",
+      "type": "external",
+      "label": "Operador Planta",
+      "sublabel": "Almacén / Laboratorio",
+      "pos": [40, 200],
+      "size": [145, 64]
+    },
+    {
+      "id": "compose_ui",
+      "type": "frontend",
+      "label": "UI Compose Desktop",
+      "sublabel": "Material 3 + NavigationRail",
+      "pos": [265, 200],
+      "size": [165, 64],
+      "tag": "6 Módulos + Login"
+    },
+    {
+      "id": "viewmodels",
+      "type": "backend",
+      "label": "ViewModels (MVVM)",
+      "sublabel": "StateFlow + Koin DI 4.2",
+      "pos": [525, 200],
+      "size": [165, 64],
+      "tag": "ViewModelScope"
+    },
+    {
+      "id": "electrical_engine",
+      "type": "backend",
+      "label": "Motor Eléctrico",
+      "sublabel": "ElectricalFormulas",
+      "pos": [795, 60],
+      "size": [165, 64],
+      "tag": "BigDecimal DECIMAL128"
+    },
+    {
+      "id": "repositories",
+      "type": "backend",
+      "label": "Repositorios Datos",
+      "sublabel": "Auth, Lotes, Proto, Logística",
+      "pos": [795, 200],
+      "size": [165, 64],
+      "tag": "Dispatchers.IO"
+    },
+    {
+      "id": "reports_engine",
+      "type": "backend",
+      "label": "Motores Exportación",
+      "sublabel": "OpenPDF 3.0 + POI 6.0",
+      "pos": [795, 340],
+      "size": [165, 64],
+      "tag": "PDF / XLSX / pg_dump"
+    },
+    {
+      "id": "postgres",
+      "type": "database",
+      "label": "PostgreSQL + HikariCP",
+      "sublabel": "JetBrains Exposed 1.6.1",
+      "brand": "postgresql",
+      "pos": [1075, 200],
+      "size": [175, 64],
+      "tag": "17 Tablas"
+    },
+    {
+      "id": "files_out",
+      "type": "external",
+      "label": "Archivos Locales",
+      "sublabel": "PDF / Excel .xlsx / .backup",
+      "pos": [1075, 340],
+      "size": [175, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Presentación (Compose Desktop)",
+      "wraps": ["compose_ui", "viewmodels"]
+    },
+    {
+      "kind": "region",
+      "label": "Dominio, Motores y Datos (JVM 25)",
+      "wraps": ["electrical_engine", "repositories", "reports_engine"]
+    },
+    {
+      "kind": "region",
+      "label": "Persistencia y Sistema Operativo",
+      "wraps": ["postgres", "files_out"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "op-to-ui",
+      "from": "operator",
+      "to": "compose_ui",
+      "label": "eventos UI",
+      "variant": "emphasis"
+    },
+    {
+      "id": "ui-to-vm",
+      "from": "compose_ui",
+      "to": "viewmodels",
+      "label": "StateFlow",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vm-to-elec",
+      "from": "viewmodels",
+      "to": "electrical_engine",
+      "fromSide": "top",
+      "toSide": "left",
+      "label": "calcula NTC"
+    },
+    {
+      "id": "vm-to-repo",
+      "from": "viewmodels",
+      "to": "repositories",
+      "label": "suspend IO",
+      "variant": "emphasis"
+    },
+    {
+      "id": "vm-to-rep",
+      "from": "viewmodels",
+      "to": "reports_engine",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "label": "genera PDF/XLS"
+    },
+    {
+      "id": "repo-to-pg",
+      "from": "repositories",
+      "to": "postgres",
+      "label": "Exposed JDBC",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rep-to-files",
+      "from": "reports_engine",
+      "to": "files_out",
+      "label": "escribe disco"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Patrón MVVM + Koin DI",
+      "items": [
+        "La UI reacciona exclusivamente a StateFlow inmutables emitidos por los 7 ViewModels.",
+        "Koin inyecta repositorios y DatabaseManager desde AppModule.kt."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Aislamiento de Precisión e I/O",
+      "items": [
+        "ElectricalFormulas opera en memoria con BigDecimal DECIMAL128 sin redondeos IEEE-754 binarios.",
+        "Toda consulta SQL y generación PDF/Excel se ejecuta en Dispatchers.IO."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,203 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Flujo de Proceso: Ciclo de Vida del Transformador en Planta TRAFOFLOW",
+    "quality_profile": "showcase",
+    "animation": "trace",
+    "views": [
+      {
+        "id": "happy-path",
+        "label": "Camino Exitoso",
+        "focus": ["ingreso", "registro_lote", "lab_calculo", "compuerta_ntc", "despacho", "remision_pdf"],
+        "note": "Ciclo completo desde recepción EN PLANTA hasta entrega ENTREGADO con remisión PDF."
+      },
+      {
+        "id": "rejection-gate",
+        "label": "Validación NTC / Diferencias",
+        "focus": ["registro_lote", "lab_calculo", "compuerta_ntc", "revisar"],
+        "note": "Control de calidad cuando las pérdidas o relación de transformación superan tolerancias."
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "almacen",
+      "label": "Recepción y Almacén"
+    },
+    {
+      "id": "laboratorio",
+      "label": "Laboratorio Eléctrico"
+    },
+    {
+      "id": "calidad",
+      "label": "Validación Normativa",
+      "variant": "exception"
+    },
+    {
+      "id": "logistica",
+      "label": "Despachos y Remisiones"
+    }
+  ],
+  "phases": [
+    {
+      "id": "fase_entrada",
+      "label": "1. Entrada a Planta",
+      "fromCol": 0,
+      "toCol": 1
+    },
+    {
+      "id": "fase_pruebas",
+      "label": "2. Pruebas y Calidad",
+      "fromCol": 2,
+      "toCol": 3,
+      "variant": "emphasis"
+    },
+    {
+      "id": "fase_salida",
+      "label": "3. Salida y Trazabilidad",
+      "fromCol": 4,
+      "toCol": 5,
+      "variant": "dashed"
+    }
+  ],
+  "mainPath": [
+    "ingreso",
+    "registro_lote",
+    "lab_calculo",
+    "compuerta_ntc",
+    "despacho",
+    "remision_pdf"
+  ],
+  "nodes": [
+    {
+      "id": "ingreso",
+      "lane": "almacen",
+      "col": 0,
+      "type": "external",
+      "label": "Recepción Vehículo",
+      "sublabel": "lote, cliente, conductor",
+      "width": 150
+    },
+    {
+      "id": "registro_lote",
+      "lane": "almacen",
+      "col": 1,
+      "type": "backend",
+      "label": "Lotes y Entrada",
+      "sublabel": "estado: EN PLANTA",
+      "tag": "Excel / Orden PDF",
+      "width": 150
+    },
+    {
+      "id": "lab_calculo",
+      "lane": "laboratorio",
+      "col": 2,
+      "type": "backend",
+      "label": "Ensayos Eléctricos",
+      "sublabel": "vacío, corto, taps",
+      "tag": "DECIMAL128",
+      "width": 150
+    },
+    {
+      "id": "compuerta_ntc",
+      "lane": "calidad",
+      "col": 3,
+      "type": "security",
+      "label": "Validación NTC",
+      "sublabel": "±0.5% Rn y Pcu85",
+      "tag": "compuerta calidad",
+      "width": 150
+    },
+    {
+      "id": "revisar",
+      "lane": "calidad",
+      "col": 4,
+      "type": "security",
+      "label": "REVISAR / Retrabajo",
+      "sublabel": "fuera de norma",
+      "width": 150
+    },
+    {
+      "id": "despacho",
+      "lane": "logistica",
+      "col": 4,
+      "type": "backend",
+      "label": "Preparar Despacho",
+      "sublabel": "estado: EN DESPACHO",
+      "width": 150
+    },
+    {
+      "id": "remision_pdf",
+      "lane": "logistica",
+      "col": 5,
+      "type": "database",
+      "label": "Emitir Remisión",
+      "sublabel": "ENTREGADO + PDF",
+      "width": 150
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "ingreso",
+      "to": "registro_lote",
+      "label": "pegar / serie",
+      "variant": "default"
+    },
+    {
+      "id": "e2",
+      "from": "registro_lote",
+      "to": "lab_calculo",
+      "label": "buscar serie",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e3",
+      "from": "lab_calculo",
+      "to": "compuerta_ntc",
+      "label": "evaluar",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e4",
+      "from": "compuerta_ntc",
+      "to": "revisar",
+      "label": "excede límite",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e5",
+      "from": "compuerta_ntc",
+      "to": "despacho",
+      "label": "CUMPLE",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e6",
+      "from": "despacho",
+      "to": "remision_pdf",
+      "label": "remisionar",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "emerald",
+      "title": "Transiciones de Estado en PostgreSQL",
+      "items": [
+        "Al guardar en Lotes y Entrada, cada unidad nace con estado EN PLANTA.",
+        "Al asignar a un despacho pasa a EN DESPACHO y al emitir remisión pasa a ENTREGADO."
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Compuerta de Calidad y Devoluciones",
+      "items": [
+        "Si el conmutador supera ±0.5% o Io%/Pcu85 exceden la norma NTC, se marca REVISAR.",
+        "Si se elimina un despacho, sus transformadores retornan atómicamente a EN PLANTA."
+      ]
+    }
+  ]
+}
